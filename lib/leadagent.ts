@@ -1,9 +1,15 @@
 import type { ContactRequest, LeadPayload } from "@/lib/validation";
 
-const DEFAULT_WEBHOOK_URL_TEST =
+type WebhookPurpose = "contact" | "demo";
+
+const DEFAULT_CONTACT_WEBHOOK_URL_TEST =
   "https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/dentist-demo";
-const DEFAULT_WEBHOOK_URL_PRODUCTION =
+const DEFAULT_CONTACT_WEBHOOK_URL_PRODUCTION =
   "https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo";
+const DEFAULT_AI_DEMO_WEBHOOK_URL_TEST =
+  "https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/new-lead";
+const DEFAULT_AI_DEMO_WEBHOOK_URL_PRODUCTION =
+  "https://eng-benaboud.app.n8n.cloud/webhook/leadagent/new-lead";
 
 export function buildContactPayload(form: ContactRequest) {
   const leadMessage = `Clinic name: ${form.clinicName}. Location: ${form.location}. Current lead source: ${form.source}. Message: ${form.message}`;
@@ -38,7 +44,7 @@ export function buildContactPayload(form: ContactRequest) {
   };
 }
 
-export function getWebhookUrl() {
+export function getWebhookUrl(purpose: WebhookPurpose = "contact") {
   const fallbackMode =
     process.env.VERCEL_ENV === "production" ? "production" : "test";
   const mode =
@@ -46,12 +52,15 @@ export function getWebhookUrl() {
     process.env.N8N_WEBHOOK_MODE === "test"
       ? process.env.N8N_WEBHOOK_MODE
       : fallbackMode;
-  const explicitDentistWorkflowUrl = process.env.N8N_DENTIST_DEMO_WEBHOOK_URL;
-  const url =
-    explicitDentistWorkflowUrl ||
-    (mode === "production"
-      ? process.env.N8N_WEBHOOK_URL_PRODUCTION || DEFAULT_WEBHOOK_URL_PRODUCTION
-      : process.env.N8N_WEBHOOK_URL_TEST || DEFAULT_WEBHOOK_URL_TEST);
+  const explicitUrl =
+    purpose === "demo"
+      ? process.env.N8N_AI_DEMO_WEBHOOK_URL
+      : process.env.N8N_DENTIST_DEMO_WEBHOOK_URL;
+  const modeUrl =
+    purpose === "demo"
+      ? getAiDemoWebhookUrl(mode)
+      : getContactWebhookUrl(mode);
+  const url = explicitUrl || modeUrl;
 
   if (!url) {
     throw new Error("LeadAgent webhook URL is not configured.");
@@ -59,15 +68,17 @@ export function getWebhookUrl() {
 
   return {
     mode,
-    source: explicitDentistWorkflowUrl
-      ? "N8N_DENTIST_DEMO_WEBHOOK_URL"
-      : "mode_or_default",
+    purpose,
+    source: explicitUrl ? getExplicitSourceName(purpose) : "mode_or_default",
     url,
   };
 }
 
-export async function forwardLeadToN8n(payload: LeadPayload) {
-  const { url } = getWebhookUrl();
+export async function forwardLeadToN8n(
+  payload: LeadPayload,
+  purpose: WebhookPurpose = "contact",
+) {
+  const { url } = getWebhookUrl(purpose);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
 
@@ -95,4 +106,25 @@ export async function forwardLeadToN8n(payload: LeadPayload) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function getContactWebhookUrl(mode: "test" | "production") {
+  return mode === "production"
+    ? process.env.N8N_WEBHOOK_URL_PRODUCTION ||
+        DEFAULT_CONTACT_WEBHOOK_URL_PRODUCTION
+    : process.env.N8N_WEBHOOK_URL_TEST || DEFAULT_CONTACT_WEBHOOK_URL_TEST;
+}
+
+function getAiDemoWebhookUrl(mode: "test" | "production") {
+  return mode === "production"
+    ? process.env.N8N_AI_DEMO_WEBHOOK_URL_PRODUCTION ||
+        DEFAULT_AI_DEMO_WEBHOOK_URL_PRODUCTION
+    : process.env.N8N_AI_DEMO_WEBHOOK_URL_TEST ||
+        DEFAULT_AI_DEMO_WEBHOOK_URL_TEST;
+}
+
+function getExplicitSourceName(purpose: WebhookPurpose) {
+  return purpose === "demo"
+    ? "N8N_AI_DEMO_WEBHOOK_URL"
+    : "N8N_DENTIST_DEMO_WEBHOOK_URL";
 }

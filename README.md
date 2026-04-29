@@ -22,11 +22,13 @@ Required variables:
 N8N_DENTIST_DEMO_WEBHOOK_URL=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo
 N8N_WEBHOOK_URL_TEST=https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/dentist-demo
 N8N_WEBHOOK_URL_PRODUCTION=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo
+N8N_AI_DEMO_WEBHOOK_URL_TEST=https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/new-lead
+N8N_AI_DEMO_WEBHOOK_URL_PRODUCTION=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/new-lead
 N8N_WEBHOOK_MODE=test
 LEADAGENT_OWNER_EMAIL=your-email@example.com
 ```
 
-`N8N_DENTIST_DEMO_WEBHOOK_URL` takes priority when set. Use the `/webhook/` production URL for the live landing page. Use the `/webhook-test/` URL only while the n8n editor is listening for a test event.
+`N8N_DENTIST_DEMO_WEBHOOK_URL` takes priority for the contact / book demo form when set. `N8N_AI_DEMO_WEBHOOK_URL_TEST` and `N8N_AI_DEMO_WEBHOOK_URL_PRODUCTION` are used by the live AI demo form. Use `/webhook/` production URLs for the live landing page. Use `/webhook-test/` URLs only while the n8n editor is listening for a test event.
 
 ## Run Locally
 
@@ -48,7 +50,7 @@ The frontend does not call n8n directly.
 
 ### Live AI Demo Form
 
-The demo form sends a sample dental lead to `/api/leadagent`. The API route validates the fields and forwards this payload to n8n:
+The demo form sends a sample dental lead to `/api/leadagent`. The API route validates the fields and forwards this payload to the AI demo workflow at `leadagent/new-lead`:
 
 ```json
 {
@@ -72,7 +74,7 @@ The UI displays returned values such as `lead_id`, `lead_score`, `suggested_repl
 
 ### Contact / Book Demo Form
 
-The contact form sends visitor input to `/api/leadagent`. The API route validates the contact fields, transforms them into the same n8n lead payload shape, and uses `LEADAGENT_OWNER_EMAIL` as the owner email.
+The contact form sends visitor input to `/api/leadagent`. The API route validates the contact fields, transforms them into the dentist booking workflow payload shape, and forwards it to `leadagent/dentist-demo`.
 
 The transformed payload includes:
 

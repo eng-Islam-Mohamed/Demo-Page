@@ -3,21 +3,32 @@ import { buildContactPayload, forwardLeadToN8n, getWebhookUrl } from "@/lib/lead
 import { contactRequestSchema, demoRequestSchema } from "@/lib/validation";
 
 export async function GET() {
-  let webhookInfo: { mode: string; source: string } | null = null;
+  let contactWebhookInfo: { mode: string; source: string } | null = null;
+  let demoWebhookInfo: { mode: string; source: string } | null = null;
 
   try {
-    const { mode, source } = getWebhookUrl();
-    webhookInfo = { mode, source };
+    const { mode, source } = getWebhookUrl("contact");
+    contactWebhookInfo = { mode, source };
   } catch {
-    webhookInfo = null;
+    contactWebhookInfo = null;
+  }
+
+  try {
+    const { mode, source } = getWebhookUrl("demo");
+    demoWebhookInfo = { mode, source };
+  } catch {
+    demoWebhookInfo = null;
   }
 
   return NextResponse.json({
     status: "ok",
     service: "leadagent",
-    webhook_mode: webhookInfo?.mode ?? "not_configured",
-    webhook_source: webhookInfo?.source ?? "not_configured",
-    webhook_configured: Boolean(webhookInfo),
+    contact_webhook_mode: contactWebhookInfo?.mode ?? "not_configured",
+    contact_webhook_source: contactWebhookInfo?.source ?? "not_configured",
+    contact_webhook_configured: Boolean(contactWebhookInfo),
+    demo_webhook_mode: demoWebhookInfo?.mode ?? "not_configured",
+    demo_webhook_source: demoWebhookInfo?.source ?? "not_configured",
+    demo_webhook_configured: Boolean(demoWebhookInfo),
   });
 }
 
@@ -54,6 +65,7 @@ export async function POST(request: Request) {
   const payload = contactParsed
     ? buildContactPayload(contactParsed.data)
     : demoParsed?.data;
+  const purpose = contactParsed ? "contact" : "demo";
 
   if (!payload) {
     return validationError([
@@ -62,7 +74,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await forwardLeadToN8n(payload);
+    const result = await forwardLeadToN8n(payload, purpose);
 
     if (!result.ok) {
       return NextResponse.json(
