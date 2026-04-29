@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
-import { buildContactPayload, forwardLeadToN8n } from "@/lib/leadagent";
+import { buildContactPayload, forwardLeadToN8n, getWebhookUrl } from "@/lib/leadagent";
 import { contactRequestSchema, demoRequestSchema } from "@/lib/validation";
 
 export async function GET() {
+  let webhookInfo: { mode: string; source: string } | null = null;
+
+  try {
+    const { mode, source } = getWebhookUrl();
+    webhookInfo = { mode, source };
+  } catch {
+    webhookInfo = null;
+  }
+
   return NextResponse.json({
     status: "ok",
     service: "leadagent",
-    webhook_mode:
-      process.env.N8N_WEBHOOK_MODE === "production" ? "production" : "test",
-    webhook_configured: Boolean(
-      process.env.N8N_WEBHOOK_MODE === "production"
-        ? process.env.N8N_WEBHOOK_URL_PRODUCTION
-        : process.env.N8N_WEBHOOK_URL_TEST,
-    ),
+    webhook_mode: webhookInfo?.mode ?? "not_configured",
+    webhook_source: webhookInfo?.source ?? "not_configured",
+    webhook_configured: Boolean(webhookInfo),
   });
 }
 

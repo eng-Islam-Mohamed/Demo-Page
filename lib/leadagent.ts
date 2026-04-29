@@ -22,16 +22,22 @@ export function buildContactPayload(form: ContactRequest): LeadPayload {
 export function getWebhookUrl() {
   const mode =
     process.env.N8N_WEBHOOK_MODE === "production" ? "production" : "test";
+  const explicitDentistWorkflowUrl = process.env.N8N_DENTIST_DEMO_WEBHOOK_URL;
   const url =
-    mode === "production"
+    explicitDentistWorkflowUrl ||
+    (mode === "production"
       ? process.env.N8N_WEBHOOK_URL_PRODUCTION
-      : process.env.N8N_WEBHOOK_URL_TEST;
+      : process.env.N8N_WEBHOOK_URL_TEST);
 
   if (!url) {
     throw new Error("LeadAgent webhook URL is not configured.");
   }
 
-  return { mode, url };
+  return {
+    mode,
+    source: explicitDentistWorkflowUrl ? "N8N_DENTIST_DEMO_WEBHOOK_URL" : "mode",
+    url,
+  };
 }
 
 export async function forwardLeadToN8n(payload: LeadPayload) {

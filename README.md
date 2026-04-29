@@ -19,13 +19,14 @@ cp .env.example .env.local
 Required variables:
 
 ```bash
-N8N_WEBHOOK_URL_TEST=https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/new-lead
-N8N_WEBHOOK_URL_PRODUCTION=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/new-lead
+N8N_DENTIST_DEMO_WEBHOOK_URL=https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/dentist-demo
+N8N_WEBHOOK_URL_TEST=https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/dentist-demo
+N8N_WEBHOOK_URL_PRODUCTION=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo
 N8N_WEBHOOK_MODE=test
 LEADAGENT_OWNER_EMAIL=your-email@example.com
 ```
 
-Use `N8N_WEBHOOK_MODE=test` while developing. Switch to `N8N_WEBHOOK_MODE=production` when the live production n8n workflow is ready.
+`N8N_DENTIST_DEMO_WEBHOOK_URL` takes priority when set. Otherwise, use `N8N_WEBHOOK_MODE=test` while developing and switch to `N8N_WEBHOOK_MODE=production` when the live production n8n workflow is active.
 
 ## Run Locally
 
