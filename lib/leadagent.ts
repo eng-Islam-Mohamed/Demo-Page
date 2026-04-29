@@ -36,24 +36,31 @@ export function getWebhookUrl() {
 
 export async function forwardLeadToN8n(payload: LeadPayload) {
   const { url } = getWebhookUrl();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-    cache: "no-store",
-  });
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+      signal: controller.signal,
+    });
 
-  const contentType = response.headers.get("content-type") || "";
-  const body = contentType.includes("application/json")
-    ? await response.json().catch(() => ({}))
-    : { status: await response.text().catch(() => "") };
+    const contentType = response.headers.get("content-type") || "";
+    const body = contentType.includes("application/json")
+      ? await response.json().catch(() => ({}))
+      : { status: await response.text().catch(() => "") };
 
-  return {
-    ok: response.ok,
-    status: response.status,
-    body,
-  };
+    return {
+      ok: response.ok,
+      status: response.status,
+      body,
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
 }

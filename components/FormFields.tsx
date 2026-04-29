@@ -19,7 +19,7 @@ type SelectFieldProps = BaseFieldProps &
   };
 
 const controlClass =
-  "focus-ring mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm transition placeholder:text-slate-400 disabled:bg-slate-50 disabled:text-slate-500";
+  "focus-ring premium-input mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-950 shadow-sm transition placeholder:text-slate-400 disabled:bg-slate-50 disabled:text-slate-500";
 
 export function InputField({ label, id, className, ...props }: InputFieldProps) {
   return (

@@ -17,9 +17,9 @@ export function SolutionSection({ t }: { t: Translation }) {
         </div>
 
         <div className="grid gap-3">
-          <SolutionRow icon={<Target className="h-5 w-5" />} title="Score" text="Hot, warm, or cold lead priority" />
-          <SolutionRow icon={<MailCheck className="h-5 w-5" />} title="Reply" text="Short, natural patient response" />
-          <SolutionRow icon={<BellRing className="h-5 w-5" />} title="Notify" text="Clinic alert with the next action" />
+          <SolutionRow icon={<Target className="h-5 w-5" />} title={t.solution.rows[0][0]} text={t.solution.rows[0][1]} />
+          <SolutionRow icon={<MailCheck className="h-5 w-5" />} title={t.solution.rows[1][0]} text={t.solution.rows[1][1]} />
+          <SolutionRow icon={<BellRing className="h-5 w-5" />} title={t.solution.rows[2][0]} text={t.solution.rows[2][1]} />
         </div>
       </div>
     </Section>

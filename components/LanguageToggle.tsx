@@ -15,7 +15,7 @@ export function LanguageToggle({ lang, onChange }: LanguageToggleProps) {
       className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1"
       role="group"
     >
-      {(["en", "ar"] as const).map((item) => (
+      {(["en", "fr", "ar"] as const).map((item) => (
         <button
           key={item}
           type="button"
@@ -28,7 +28,7 @@ export function LanguageToggle({ lang, onChange }: LanguageToggleProps) {
           onClick={() => onChange(item)}
           aria-pressed={lang === item}
         >
-          {item === "en" ? "English" : "العربية"}
+          {item === "en" ? "English" : item === "fr" ? "Français" : "العربية"}
         </button>
       ))}
     </div>

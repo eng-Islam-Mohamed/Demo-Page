@@ -4,13 +4,16 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { ThemeMode, ThemeToggle } from "@/components/ThemeToggle";
 import type { Language, Translation } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 
 type HeaderProps = {
   lang: Language;
   t: Translation;
+  theme: ThemeMode;
   onLanguageChange: (lang: Language) => void;
+  onThemeChange: (theme: ThemeMode) => void;
 };
 
 const navItems = [
@@ -20,7 +23,13 @@ const navItems = [
   ["#faq", "faq"],
 ] as const;
 
-export function Header({ lang, t, onLanguageChange }: HeaderProps) {
+export function Header({
+  lang,
+  t,
+  theme,
+  onLanguageChange,
+  onThemeChange,
+}: HeaderProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -49,6 +58,7 @@ export function Header({ lang, t, onLanguageChange }: HeaderProps) {
 
         <div className="hidden items-center gap-3 md:flex">
           <LanguageToggle lang={lang} onChange={onLanguageChange} />
+          <ThemeToggle theme={theme} onChange={onThemeChange} />
           <Button href="#contact">{t.cta.book}</Button>
         </div>
 
@@ -82,6 +92,7 @@ export function Header({ lang, t, onLanguageChange }: HeaderProps) {
           ))}
           <div className="mt-2 flex flex-col gap-3">
             <LanguageToggle lang={lang} onChange={onLanguageChange} />
+            <ThemeToggle theme={theme} onChange={onThemeChange} className="w-full justify-center" />
             <Button href="#contact" onClick={() => setOpen(false)}>
               {t.cta.book}
             </Button>

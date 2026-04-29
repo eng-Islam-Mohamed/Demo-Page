@@ -2,6 +2,20 @@ import { NextResponse } from "next/server";
 import { buildContactPayload, forwardLeadToN8n } from "@/lib/leadagent";
 import { contactRequestSchema, demoRequestSchema } from "@/lib/validation";
 
+export async function GET() {
+  return NextResponse.json({
+    status: "ok",
+    service: "leadagent",
+    webhook_mode:
+      process.env.N8N_WEBHOOK_MODE === "production" ? "production" : "test",
+    webhook_configured: Boolean(
+      process.env.N8N_WEBHOOK_MODE === "production"
+        ? process.env.N8N_WEBHOOK_URL_PRODUCTION
+        : process.env.N8N_WEBHOOK_URL_TEST,
+    ),
+  });
+}
+
 export async function POST(request: Request) {
   let body: unknown;
 

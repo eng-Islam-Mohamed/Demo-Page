@@ -68,7 +68,7 @@ export function ContactForm({ t }: { t: Translation }) {
       setSuccess(t.contact.success);
       setForm({ ...defaults, source: t.contact.sources[0] });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t.contact.error);
+      setError(getContactErrorMessage(caught, t.contact.error));
     } finally {
       setIsSubmitting(false);
     }
@@ -128,4 +128,16 @@ export function ContactForm({ t }: { t: Translation }) {
       </div>
     </Section>
   );
+}
+
+function getContactErrorMessage(caught: unknown, fallback: string) {
+  if (!(caught instanceof Error)) {
+    return fallback;
+  }
+
+  if (caught.message === "Failed to fetch" || caught.name === "TypeError") {
+    return fallback;
+  }
+
+  return caught.message || fallback;
 }

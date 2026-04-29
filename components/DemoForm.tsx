@@ -88,7 +88,7 @@ export function DemoForm({ t }: { t: Translation }) {
 
       setResult(data);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t.demo.error);
+      setError(getDemoErrorMessage(caught, t.demo.error));
     } finally {
       setIsSubmitting(false);
     }
@@ -151,6 +151,18 @@ export function DemoForm({ t }: { t: Translation }) {
   );
 }
 
+function getDemoErrorMessage(caught: unknown, fallback: string) {
+  if (!(caught instanceof Error)) {
+    return fallback;
+  }
+
+  if (caught.message === "Failed to fetch" || caught.name === "TypeError") {
+    return fallback;
+  }
+
+  return caught.message || fallback;
+}
+
 function DemoSkeleton() {
   return (
     <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
@@ -173,7 +185,7 @@ function DemoResultCard({ t, result }: { t: Translation; result: DemoResult }) {
             {t.demo.resultTitle}
           </p>
           <p className="mt-3 text-base leading-7 text-slate-800">
-            {String(result.suggested_reply || "No suggested reply was returned.")}
+            {String(result.suggested_reply || t.demo.noReply)}
           </p>
         </div>
         {result.lead_id ? (
@@ -184,9 +196,9 @@ function DemoResultCard({ t, result }: { t: Translation; result: DemoResult }) {
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <ResultMetric label={t.demo.leadScore} value={String(result.lead_score || "Not returned")} />
-        <ResultMetric label={t.demo.nextAction} value={String(result.next_action || "Not returned")} />
-        <ResultMetric label={t.demo.status} value={String(result.status || "Complete")} />
+        <ResultMetric label={t.demo.leadScore} value={String(result.lead_score || t.demo.notReturned)} />
+        <ResultMetric label={t.demo.nextAction} value={String(result.next_action || t.demo.notReturned)} />
+        <ResultMetric label={t.demo.status} value={String(result.status || t.demo.complete)} />
       </div>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm font-medium text-slate-600">

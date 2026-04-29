@@ -24,9 +24,9 @@ const base =
 
 const variants = {
   primary:
-    "bg-[#2456f6] text-white shadow-[0_14px_30px_rgba(36,86,246,0.24)] hover:bg-[#183fc2]",
+    "luxury-button bg-[#2456f6] text-white shadow-[0_14px_30px_rgba(36,86,246,0.24)] hover:bg-[#183fc2]",
   secondary:
-    "border border-slate-200 bg-white text-slate-950 shadow-sm hover:border-slate-300 hover:bg-slate-50",
+    "glass-button border border-slate-200 bg-white text-slate-950 shadow-sm hover:border-blue-200 hover:bg-slate-50",
   ghost: "text-slate-700 hover:bg-slate-100",
 };
 
