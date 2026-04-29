@@ -1,5 +1,10 @@
 import type { ContactRequest, LeadPayload } from "@/lib/validation";
 
+const DEFAULT_WEBHOOK_URL_TEST =
+  "https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/dentist-demo";
+const DEFAULT_WEBHOOK_URL_PRODUCTION =
+  "https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo";
+
 export function buildContactPayload(form: ContactRequest) {
   const leadMessage = `Clinic name: ${form.clinicName}. Location: ${form.location}. Current lead source: ${form.source}. Message: ${form.message}`;
 
@@ -34,14 +39,19 @@ export function buildContactPayload(form: ContactRequest) {
 }
 
 export function getWebhookUrl() {
+  const fallbackMode =
+    process.env.VERCEL_ENV === "production" ? "production" : "test";
   const mode =
-    process.env.N8N_WEBHOOK_MODE === "production" ? "production" : "test";
+    process.env.N8N_WEBHOOK_MODE === "production" ||
+    process.env.N8N_WEBHOOK_MODE === "test"
+      ? process.env.N8N_WEBHOOK_MODE
+      : fallbackMode;
   const explicitDentistWorkflowUrl = process.env.N8N_DENTIST_DEMO_WEBHOOK_URL;
   const url =
     explicitDentistWorkflowUrl ||
     (mode === "production"
-      ? process.env.N8N_WEBHOOK_URL_PRODUCTION
-      : process.env.N8N_WEBHOOK_URL_TEST);
+      ? process.env.N8N_WEBHOOK_URL_PRODUCTION || DEFAULT_WEBHOOK_URL_PRODUCTION
+      : process.env.N8N_WEBHOOK_URL_TEST || DEFAULT_WEBHOOK_URL_TEST);
 
   if (!url) {
     throw new Error("LeadAgent webhook URL is not configured.");
@@ -49,7 +59,9 @@ export function getWebhookUrl() {
 
   return {
     mode,
-    source: explicitDentistWorkflowUrl ? "N8N_DENTIST_DEMO_WEBHOOK_URL" : "mode",
+    source: explicitDentistWorkflowUrl
+      ? "N8N_DENTIST_DEMO_WEBHOOK_URL"
+      : "mode_or_default",
     url,
   };
 }
