@@ -1,0 +1,59 @@
+import type { ContactRequest, LeadPayload } from "@/lib/validation";
+
+export function buildContactPayload(form: ContactRequest): LeadPayload {
+  return {
+    demo_mode: false,
+    owner_email: process.env.LEADAGENT_OWNER_EMAIL || "your-email@example.com",
+    business_name: "LeadAgent",
+    business_niche: "AI lead follow-up service for dental clinics",
+    services:
+      "Free demo, AI lead follow-up setup, missed lead recovery, appointment booking automation",
+    location: "Online",
+    opening_hours: "Not provided",
+    booking_link: "",
+    lead_name: form.name,
+    lead_email: form.email,
+    lead_phone: form.phone,
+    lead_message: `Clinic name: ${form.clinicName}. Location: ${form.location}. Current lead source: ${form.source}. Message: ${form.message}`,
+    lead_source: "Landing page contact form",
+  };
+}
+
+export function getWebhookUrl() {
+  const mode =
+    process.env.N8N_WEBHOOK_MODE === "production" ? "production" : "test";
+  const url =
+    mode === "production"
+      ? process.env.N8N_WEBHOOK_URL_PRODUCTION
+      : process.env.N8N_WEBHOOK_URL_TEST;
+
+  if (!url) {
+    throw new Error("LeadAgent webhook URL is not configured.");
+  }
+
+  return { mode, url };
+}
+
+export async function forwardLeadToN8n(payload: LeadPayload) {
+  const { url } = getWebhookUrl();
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  });
+
+  const contentType = response.headers.get("content-type") || "";
+  const body = contentType.includes("application/json")
+    ? await response.json().catch(() => ({}))
+    : { status: await response.text().catch(() => "") };
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    body,
+  };
+}
