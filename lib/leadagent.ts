@@ -1,7 +1,21 @@
 import type { ContactRequest, LeadPayload } from "@/lib/validation";
 
-export function buildContactPayload(form: ContactRequest): LeadPayload {
+export function buildContactPayload(form: ContactRequest) {
+  const leadMessage = `Clinic name: ${form.clinicName}. Location: ${form.location}. Current lead source: ${form.source}. Message: ${form.message}`;
+
   return {
+    name: form.name,
+    clinic_name: form.clinicName,
+    clinicName: form.clinicName,
+    work_email: form.email,
+    workEmail: form.email,
+    phone: form.phone,
+    clinic_location: form.location,
+    clinicLocation: form.location,
+    current_lead_source: form.source,
+    currentLeadSource: form.source,
+    message: form.message,
+    source: "LeadAgent landing page contact form",
     demo_mode: false,
     owner_email: process.env.LEADAGENT_OWNER_EMAIL || "your-email@example.com",
     business_name: "LeadAgent",
@@ -14,7 +28,7 @@ export function buildContactPayload(form: ContactRequest): LeadPayload {
     lead_name: form.name,
     lead_email: form.email,
     lead_phone: form.phone,
-    lead_message: `Clinic name: ${form.clinicName}. Location: ${form.location}. Current lead source: ${form.source}. Message: ${form.message}`,
+    lead_message: leadMessage,
     lead_source: "Landing page contact form",
   };
 }
