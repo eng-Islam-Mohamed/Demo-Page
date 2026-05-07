@@ -19,11 +19,11 @@ cp .env.example .env.local
 Required variables:
 
 ```bash
-N8N_DENTIST_DEMO_WEBHOOK_URL=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo
-N8N_WEBHOOK_URL_TEST=https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/dentist-demo
-N8N_WEBHOOK_URL_PRODUCTION=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo
-N8N_AI_DEMO_WEBHOOK_URL_TEST=https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/new-lead
-N8N_AI_DEMO_WEBHOOK_URL_PRODUCTION=https://eng-benaboud.app.n8n.cloud/webhook/leadagent/new-lead
+N8N_DENTIST_DEMO_WEBHOOK_URL=https://benaboud-mohamed.app.n8n.cloud/webhook/leadagent/dentist-demo
+N8N_WEBHOOK_URL_TEST=https://benaboud-mohamed.app.n8n.cloud/webhook-test/leadagent/dentist-demo
+N8N_WEBHOOK_URL_PRODUCTION=https://benaboud-mohamed.app.n8n.cloud/webhook/leadagent/dentist-demo
+N8N_AI_DEMO_WEBHOOK_URL_TEST=https://benaboud-mohamed.app.n8n.cloud/webhook-test/leadagent/new-lead
+N8N_AI_DEMO_WEBHOOK_URL_PRODUCTION=https://benaboud-mohamed.app.n8n.cloud/webhook/leadagent/new-lead
 N8N_WEBHOOK_MODE=test
 LEADAGENT_OWNER_EMAIL=your-email@example.com
 ```

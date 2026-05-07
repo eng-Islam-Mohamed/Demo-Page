@@ -2,14 +2,17 @@ import type { ContactRequest, LeadPayload } from "@/lib/validation";
 
 type WebhookPurpose = "contact" | "demo";
 
+const ACTIVE_N8N_BASE_URL = "https://benaboud-mohamed.app.n8n.cloud";
+const LEGACY_N8N_BASE_URL = "https://eng-benaboud.app.n8n.cloud";
+
 const DEFAULT_CONTACT_WEBHOOK_URL_TEST =
-  "https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/dentist-demo";
+  `${ACTIVE_N8N_BASE_URL}/webhook-test/leadagent/dentist-demo`;
 const DEFAULT_CONTACT_WEBHOOK_URL_PRODUCTION =
-  "https://eng-benaboud.app.n8n.cloud/webhook/leadagent/dentist-demo";
+  `${ACTIVE_N8N_BASE_URL}/webhook/leadagent/dentist-demo`;
 const DEFAULT_AI_DEMO_WEBHOOK_URL_TEST =
-  "https://eng-benaboud.app.n8n.cloud/webhook-test/leadagent/new-lead";
+  `${ACTIVE_N8N_BASE_URL}/webhook-test/leadagent/new-lead`;
 const DEFAULT_AI_DEMO_WEBHOOK_URL_PRODUCTION =
-  "https://eng-benaboud.app.n8n.cloud/webhook/leadagent/new-lead";
+  `${ACTIVE_N8N_BASE_URL}/webhook/leadagent/new-lead`;
 
 export function buildContactPayload(form: ContactRequest) {
   const leadMessage = `Clinic name: ${form.clinicName}. Location: ${form.location}. Current lead source: ${form.source}. Message: ${form.message}`;
@@ -60,7 +63,7 @@ export function getWebhookUrl(purpose: WebhookPurpose = "contact") {
     purpose === "demo"
       ? getAiDemoWebhookUrl(mode)
       : getContactWebhookUrl(mode);
-  const url = explicitUrl || modeUrl;
+  const url = normalizeWebhookUrl(explicitUrl || modeUrl);
 
   if (!url) {
     throw new Error("LeadAgent webhook URL is not configured.");
@@ -127,4 +130,8 @@ function getExplicitSourceName(purpose: WebhookPurpose) {
   return purpose === "demo"
     ? "N8N_AI_DEMO_WEBHOOK_URL"
     : "N8N_DENTIST_DEMO_WEBHOOK_URL";
+}
+
+function normalizeWebhookUrl(url: string) {
+  return url.replace(LEGACY_N8N_BASE_URL, ACTIVE_N8N_BASE_URL);
 }
