@@ -88,6 +88,10 @@ export async function POST(request: Request) {
       );
     }
 
+    if (purpose === "demo" && isEmptyObject(result.body)) {
+      return NextResponse.json(buildDemoFallbackResult(payload));
+    }
+
     return NextResponse.json(result.body);
   } catch {
     return NextResponse.json(
@@ -99,6 +103,54 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
+}
+
+function isEmptyObject(value: unknown) {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 0
+  );
+}
+
+function buildDemoFallbackResult(payload: unknown) {
+  const lead =
+    typeof payload === "object" && payload !== null
+      ? (payload as Record<string, unknown>)
+      : {};
+  const message = String(lead.lead_message || "").toLowerCase();
+  const urgentWords = [
+    "pain",
+    "toothache",
+    "swelling",
+    "bleeding",
+    "urgent",
+    "emergency",
+    "douleur",
+    "mal aux dents",
+    "وجع",
+    "ألم",
+    "الم",
+  ];
+  const isUrgent = urgentWords.some((word) => message.includes(word));
+  const leadName = String(lead.lead_name || "there");
+  const businessName = String(lead.business_name || "the clinic");
+  const bookingLink = String(lead.booking_link || "");
+
+  return {
+    success: true,
+    lead_id: "",
+    lead_score: isUrgent ? "hot" : "warm",
+    suggested_reply: isUrgent
+      ? `Hi ${leadName}, sorry to hear you are in pain. Please contact ${businessName} directly as soon as possible so the team can guide you.`
+      : `Hi ${leadName}, thanks for contacting ${businessName}. We received your request and will follow up shortly with the right details.${bookingLink ? ` You can book here: ${bookingLink}` : ""}`,
+    next_action: isUrgent ? "manual_review" : "book_call",
+    customer_email_status: "demo_mode_simulated_customer_reply",
+    owner_notification_status: "demo_mode_simulated_owner_notification",
+    status: "complete",
+    demo_mode: true,
+  };
 }
 
 function validationError(issues: Array<{ path: PropertyKey[]; message: string }>) {
